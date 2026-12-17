@@ -1610,3 +1610,13 @@ test('the CLI talk loop reads lines and exits', async () => {
   assert.match(stdout, /Check:/);
   assert.match(stdout, /I did not pick/);
 });
+
+test('balancing never repeats a flourish on one line', () => {
+  for (const style of STYLE_NAMES) {
+    for (let seed = 0; seed < 200; seed += 1) {
+      const debate = argue({ topic: `topic ${seed % 37} things`, seed: String(seed), style, rounds: 1 + (seed % 5) });
+      assert.ok(debate.audit.balanced);
+      for (const line of [...debate.for, ...debate.against]) assert.doesNotMatch(line, /(, [a-z ]+)\1[.!?]$/);
+    }
+  }
+});

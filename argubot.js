@@ -848,12 +848,15 @@ function balance(forLines, againstLines, rng, tolerance, flourishes = FLOURISHES
     if (delta <= tolerance) break;
 
     const lighter = forWords < againstWords ? 'for' : 'against';
-    const affordable = flourishWords.filter((candidate) => candidate.words <= delta);
-    const chosen = affordable.length > 0 ? pick(rng, affordable) : flourishWords[0];
-
     const lines = sides[lighter];
     if (lines.length === 0) break;
     const target = lines.length - 1;
+    // A flourish the line already holds would read twice ("weird, probably, probably").
+    const fresh = flourishWords.filter((candidate) => !lines[target].includes(candidate.flourish));
+    const pool = fresh.length > 0 ? fresh : flourishWords;
+    const affordable = pool.filter((candidate) => candidate.words <= delta);
+    const chosen = affordable.length > 0 ? pick(rng, affordable) : pool[0];
+
     lines[target] = lines[target].replace(/([.!?])$/, `${chosen.flourish}$1`);
   }
 
